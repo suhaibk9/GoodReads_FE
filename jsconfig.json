@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "Components/*": ["src/Components/*"],
+      "Pages/*": ["src/Pages/*"],
+      "Assets/*": ["src/Assets/*"],
+      "Helpers/*": ["src/Helpers/*"],
+      "Layouts/*": ["src/Layouts/*"],
+      "Redux/*": ["src/Redux/*"],
+      "Routes/*": ["src/Routes/*"]
+    }
+  },
+  "include": ["src"]
+}

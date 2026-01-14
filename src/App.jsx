@@ -1,9 +1,9 @@
+import Home from "Pages/Home";
 function App() {
-  const [count, setCount] = useState(0);
   const BASE_URL = "https://goodreads-be.onrender.com/";
   return (
     <>
-      <div>Hello</div>
+      <Home />
     </>
   );
 }
