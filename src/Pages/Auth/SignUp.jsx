@@ -36,7 +36,7 @@ const SignUp = () => {
         email: "",
       });
       setDisableFlag(false);
-      navigate("/login");
+      navigate("/signin");
     } else {
       setDisableFlag(false);
     }
@@ -52,7 +52,7 @@ const SignUp = () => {
           Already Have an Account ?{" "}
           <button
             className="ml-2 btn btn-success rounded-md text-xl text-center py-2 px-3"
-            onClick={() => navigate("/login")}
+            onClick={() => navigate("/signin")}
           >
             Sign In
           </button>

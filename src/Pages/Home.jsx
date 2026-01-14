@@ -29,9 +29,9 @@ const Home = () => {
         <div className="mt-3">
           <button
             className="btn btn-primary rounded-md text-2xl text-center py-5 px-5"
-            onClick={() => navigate("/signup")}
+            onClick={() => navigate("/signin")}
           >
-            Register
+            Sign In
           </button>
 
           <button
@@ -49,7 +49,7 @@ const Home = () => {
             className="btn btn-success text-2xl text-center py-5 px-5"
             onClick={() => navigate("/dashboard")}
           >
-          Go To Dashboard
+            Go To Dashboard
           </button>
         </div>
       )}

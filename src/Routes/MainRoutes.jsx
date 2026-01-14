@@ -1,5 +1,5 @@
 import Layout from "@/Layouts/Layout";
-import Login from "@/Pages/Auth/Login";
+import SingIn from "@/Pages/Auth/SignIn";
 import SignUp from "@/Pages/Auth/SignUp";
 import Dashboard from "@/Pages/Dashboard";
 import NotFound from "@/Pages/NotFound";
@@ -18,7 +18,7 @@ const MainRoutes = () => {
         }
       />
       <Route path="/signup" element={<SignUp />} />
-      <Route path="/login" element={<Login />} />
+      <Route path="/signin" element={<Login />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

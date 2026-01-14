@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { signIn } from "@/Redux/Slices/AuthSlice";
-const Login = () => {
+const SignIn = () => {
   const navigate = useNavigate();
   const [disableFlag, setDisableFlag] = useState(false);
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
@@ -17,7 +17,7 @@ const Login = () => {
     password: "",
   });
 
-  const handleLogin = async (e) => {
+  const handleSignIn = async (e) => {
     e.preventDefault();
     setDisableFlag(true);
     const res = await dispatch(signIn(details));
@@ -36,7 +36,7 @@ const Login = () => {
   return (
     <div className="h-[100vh] flex flex-col items-center justify-center gap-5">
       <div className="max-sm:text-center">
-        <h1 className="text-white text-5xl ">Login to your Account</h1>
+        <h1 className="text-white text-5xl ">Sign In to your Account</h1>
       </div>
       <div>
         <p>
@@ -53,7 +53,7 @@ const Login = () => {
         <form
           className="flex flex-col justify-center items-center w-3/4 mx-auto"
           autoComplete="off"
-          onSubmit={handleLogin}
+          onSubmit={handleSignIn}
         >
           {/* email */}
           <div className="my-3 w-full flex justify-center">
@@ -103,4 +103,4 @@ const Login = () => {
     </div>
   );
 };
-export default Login;
+export default SignIn;
