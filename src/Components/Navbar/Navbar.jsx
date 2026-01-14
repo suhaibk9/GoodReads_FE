@@ -31,7 +31,7 @@ const Navbar = () => {
                 <ul className="p-2  bg-gradient-to-r from-amber-800 via-orange-700 to-amber-900">
                   <li>
                     <Link onClick={handleLogout} to="/">
-                      Sign Out
+                      LogOut
                     </Link>
                   </li>
                 </ul>
