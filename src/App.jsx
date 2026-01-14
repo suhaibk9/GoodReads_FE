@@ -1,9 +1,10 @@
-import Home from "Pages/Home";
+
+import MainRoutes from "./Routes/MainRoutes";
 function App() {
-  const BASE_URL = "https://goodreads-be.onrender.com/";
+
   return (
     <>
-      <Home />
+      <MainRoutes />
     </>
   );
 }
