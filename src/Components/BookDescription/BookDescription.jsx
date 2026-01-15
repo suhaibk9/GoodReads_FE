@@ -2,14 +2,16 @@ import Layout from "@/Layouts/Layout";
 import { useParams } from "react-router-dom";
 import axiosInstance from "@/configs/axiosInstance";
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
-import { addBookToShelf } from "@/Redux/Slices/ShelfSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { addBookToShelf, getAllShelves } from "@/Redux/Slices/ShelfSlice";
 import { FaStar, FaBookOpen, FaCalendarAlt, FaUser } from "react-icons/fa";
+import { regexNormal } from "@/Helpers/regexConvert";
 
 const BookDescription = () => {
   const dispatch = useDispatch();
   const [bookData, setBookData] = useState();
   const { bookId } = useParams();
+  const shelfData = useSelector((state) => state.shelf);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -17,7 +19,8 @@ const BookDescription = () => {
       setBookData(res.data.data);
     };
     fetchData();
-  }, [bookId]);
+    dispatch(getAllShelves());
+  }, [bookId, dispatch]);
 
   const handleAddToShelf = (shelfName) => {
     if (shelfName) {
@@ -123,9 +126,11 @@ const BookDescription = () => {
                 <option disabled value="">
                   📚 Add to Shelf
                 </option>
-                <option value="currently_reading">📖 Currently Reading</option>
-                <option value="want_to_read">📋 Want to Read</option>
-                <option value="read">✅ Read</option>
+                {shelfData.map((shelf) => (
+                  <option key={shelf._id} value={shelf.name}>
+                    📖 {regexNormal(shelf.name)}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

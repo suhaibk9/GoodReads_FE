@@ -54,6 +54,27 @@ export const addBookToShelf = createAsyncThunk(
     }
   }
 );
+
+export const createShelf = createAsyncThunk(
+  "shelf/createShelf",
+  async ({ name }) => {
+    try {
+      const res = await axiosInstance.post(
+        "bookshelves",
+        { name },
+        {
+          headers: {
+            "x-access-token": localStorage.getItem("book_token"),
+          },
+        }
+      );
+      toast.success("Bookshelf created successfully!");
+      return res;
+    } catch (err) {
+      toast.error(err.response?.data?.err || "Failed to create shelf");
+    }
+  }
+);
 const shelfSlice = createSlice({
   name: "shelf",
   initialState: [],

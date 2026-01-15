@@ -1,11 +1,15 @@
 import Layout from "@/Layouts/Layout";
-import { getAllShelves, removeBookFromShelf } from "@/Redux/Slices/ShelfSlice";
+import {
+  getAllShelves,
+  removeBookFromShelf,
+  createShelf,
+} from "@/Redux/Slices/ShelfSlice";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { regexNormal } from "@/Helpers/regexConvert";
 const Shelf = () => {
   const dispatch = useDispatch();
-
+  const [newShelf, setNewShelf] = useState("");
   const [activeBooks, setActiveBooks] = useState([]);
   const shelfData = useSelector((state) => state.shelf);
   const [activeShelf, setActiveShelf] = useState(null);
@@ -50,6 +54,26 @@ const Shelf = () => {
                   </div>
                 );
               })}
+            <div className="flex flex-col gap-2 mt-4 lg:mt-2">
+              <input
+                className="input input-bordered input-sm w-full max-w-xs"
+                value={newShelf}
+                onChange={(e) => setNewShelf(e.target.value)}
+                placeholder="Create New Shelf"
+              />
+              <button
+                className="btn btn-success btn-sm"
+                onClick={async () => {
+                  if (newShelf.trim().length > 0) {
+                    await dispatch(createShelf({ name: newShelf.trim() }));
+                    setNewShelf("");
+                    dispatch(getAllShelves());
+                  }
+                }}
+              >
+                + Add New Shelf
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto w-full">
