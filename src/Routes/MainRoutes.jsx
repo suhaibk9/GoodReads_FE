@@ -7,6 +7,7 @@ import Dashboard from "@/Pages/Dashboard";
 import NotFound from "@/Pages/NotFound";
 import Home from "Pages/Home";
 import { Routes, Route } from "react-router-dom";
+import Shelf from "@/Pages/Shelf";
 
 const MainRoutes = () => {
   return (
@@ -34,6 +35,14 @@ const MainRoutes = () => {
         element={
           <RequireAuth>
             <BookDescription />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/shelf"
+        element={
+          <RequireAuth>
+            <Shelf />
           </RequireAuth>
         }
       />

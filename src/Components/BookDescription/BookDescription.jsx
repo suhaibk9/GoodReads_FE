@@ -2,9 +2,12 @@ import Layout from "@/Layouts/Layout";
 import { useParams } from "react-router-dom";
 import axiosInstance from "@/configs/axiosInstance";
 import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
+import { addBookToShelf } from "@/Redux/Slices/ShelfSlice";
 import { FaStar, FaBookOpen, FaCalendarAlt, FaUser } from "react-icons/fa";
 
 const BookDescription = () => {
+  const dispatch = useDispatch();
   const [bookData, setBookData] = useState();
   const { bookId } = useParams();
 
@@ -15,6 +18,12 @@ const BookDescription = () => {
     };
     fetchData();
   }, [bookId]);
+
+  const handleAddToShelf = (shelfName) => {
+    if (shelfName) {
+      dispatch(addBookToShelf({ bookId, shelfName }));
+    }
+  };
 
   if (!bookData)
     return (
@@ -104,7 +113,21 @@ const BookDescription = () => {
               </p>
             </div>
 
-           
+            {/* Action Buttons */}
+            <div className="flex flex-wrap gap-4 mt-4">
+              <select
+                className="select select-lg bg-slate-800 border-2 border-amber-600 text-amber-100 font-semibold w-64 focus:outline-none focus:border-amber-500"
+                defaultValue=""
+                onChange={(e) => handleAddToShelf(e.target.value)}
+              >
+                <option disabled value="">
+                  📚 Add to Shelf
+                </option>
+                <option value="currently_reading">📖 Currently Reading</option>
+                <option value="want_to_read">📋 Want to Read</option>
+                <option value="read">✅ Read</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>

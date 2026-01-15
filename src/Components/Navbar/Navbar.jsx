@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { logout } from "@/Redux/Slices/AuthSlice";
 import { useSelector } from "react-redux";
@@ -6,6 +6,8 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
   const userName = useSelector((state) => state.auth.userName);
+  const location = useLocation();
+  const isHomePage = location.pathname === "/";
   const handleLogout = () => {
     dispatch(logout());
   };
@@ -23,9 +25,16 @@ const Navbar = () => {
       {isLoggedIn && (
         <div className="flex-none">
           <ul className="menu menu-horizontal px-1">
-            <li>
-              <Link>Shelves</Link>
-            </li>
+            {!isHomePage && location.pathname !== "/dashboard" && (
+              <li>
+                <Link to="/dashboard">Dashboard</Link>
+              </li>
+            )}
+            {location.pathname !== "/shelf" && (
+              <li>
+                <Link to="/shelf">Shelves</Link>
+              </li>
+            )}
             <li>
               <details>
                 <summary>{userName}</summary>
