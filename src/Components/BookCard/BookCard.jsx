@@ -1,6 +1,7 @@
 import { BsArrowRight } from "react-icons/bs";
-
+import { useNavigate } from "react-router-dom";
 const BookCard = ({ data }) => {
+  const navigate = useNavigate();
   return (
     <div className="card w-full sm:w-80 md:w-96 bg-base-100 shadow-xl border border-gray-700 hover:shadow-2xl transition-all duration-300">
       <figure className="h-60 overflow-hidden">
@@ -36,7 +37,10 @@ const BookCard = ({ data }) => {
 
         <div className="card-actions justify-between items-center mt-4 border-t border-gray-700 pt-3">
           <span className="text-xs text-gray-500">{data?.pages} Pages</span>
-          <button className="btn btn-primary btn-sm gap-2">
+          <button
+            className="btn btn-primary btn-sm gap-2"
+            onClick={() => navigate("/book/" + data._id)}
+          >
             View Details <BsArrowRight />
           </button>
         </div>

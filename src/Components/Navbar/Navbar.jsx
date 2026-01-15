@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 const Navbar = () => {
   const dispatch = useDispatch();
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
+  const userName = useSelector((state) => state.auth.userName);
   const handleLogout = () => {
     dispatch(logout());
   };
@@ -27,8 +28,8 @@ const Navbar = () => {
             </li>
             <li>
               <details>
-                <summary>Options</summary>
-                <ul className="p-2  bg-gradient-to-r from-amber-800 via-orange-700 to-amber-900">
+                <summary>{userName}</summary>
+                <ul className="dropdown-content menu p-2 bg-gradient-to-r from-amber-800 via-orange-700 to-amber-900 right-0 z-10">
                   <li>
                     <Link onClick={handleLogout} to="/">
                       LogOut
