@@ -71,7 +71,3 @@ src/
 - `GET /bookshelves` - Fetch user shelves
 - `PATCH /bookshelves/:shelf/add/:bookId` - Add book to shelf
 - `DELETE /bookshelves/:shelfId/remove/:bookId` - Remove book from shelf
-
-## License
-
-MIT
