@@ -10,6 +10,8 @@ import Layout from "@/Layouts/Layout";
 import { addBookToShelf, getAllShelves } from "@/Redux/Slices/ShelfSlice";
 
 const formatDate = (value) => {
+  // Older books only have a year.
+  if (/^\d{4}$/.test(value)) return value;
   const date = new Date(value);
   return value && !Number.isNaN(date.getTime())
     ? date.toLocaleDateString("en-GB", {
