@@ -1,65 +1,64 @@
-import axiosInstance from "@/configs/axiosInstance";
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import toast from "react-hot-toast";
-export const signUp = createAsyncThunk("auth/signUp", async (data) => {
+
+import axiosInstance from "@/configs/axiosInstance";
+import { getErrorMessage } from "@/Helpers/getErrorMessage";
+
+const submit = (url, messages) => async (data, { rejectWithValue }) => {
+  const id = toast.loading(messages.loading);
   try {
-    const res = axiosInstance.post("signup", data);
-    toast.promise(res, {
-      loading: "Submitting Form",
-      success: "SignUp Successful",
-    });
-    return await res;
-  } catch (err) {
-    toast.error("Cannot sign up");
+    const res = await axiosInstance.post(url, data);
+    if (!res.data?.success) throw { response: { ...res, status: 400 } };
+    toast.success(messages.success, { id });
+    return res.data.data;
+  } catch (error) {
+    toast.dismiss(id);
+    return rejectWithValue(getErrorMessage(error, messages.error));
   }
-});
-export const signIn = createAsyncThunk("auth/signIn", async (data) => {
-  try {
-    const res = axiosInstance.post("signin", data);
-    toast.promise(res, {
-      loading: "Signing In",
-      success: "SignIn Successful",
-    });
-    return await res;
-  } catch (err) {
-    toast.error(err.response.data.err);
-  }
-});
+};
+
+export const signUp = createAsyncThunk(
+  "auth/signUp",
+  submit("signup", {
+    loading: "Creating your account",
+    success: "Account created. You can sign in now.",
+    error: "Could not create the account. Check the details and try again.",
+  })
+);
+
+export const signIn = createAsyncThunk(
+  "auth/signIn",
+  submit("signin", {
+    loading: "Signing in",
+    success: "Signed in",
+    error: "Could not sign in. Check your email and password.",
+  })
+);
+
 const AuthSlice = createSlice({
   name: "auth",
   initialState: {
-    isLoggedIn: localStorage.getItem("isLoggedIn") || false,
+    isLoggedIn: Boolean(localStorage.getItem("book_token")),
     userName: localStorage.getItem("book_username") || "",
-    token: localStorage.getItem("book_token") || "",
   },
   reducers: {
     logout: (state) => {
       state.isLoggedIn = false;
       state.userName = "";
-      state.token = "";
-      if (localStorage.getItem("isLoggedIn"))
-        localStorage.removeItem("isLoggedIn");
-      if (localStorage.getItem("book_username"))
-        localStorage.removeItem("book_username");
-      if (localStorage.getItem("book_token"))
-        localStorage.removeItem("book_token");
+      ["isLoggedIn", "book_username", "book_token"].forEach((key) =>
+        localStorage.removeItem(key)
+      );
     },
   },
   extraReducers: (builder) => {
-    builder.addCase(signIn.fulfilled, (state, action) => {
-      if (action?.payload?.data?.data) {
-        state.isLoggedIn = !!action.payload.data.data;
-        state.userName = action.payload.data.data.username;
-        state.token = action.payload.data.data.token;
-        localStorage.setItem("isLoggedIn", !!action.payload.data.data);
-        localStorage.setItem(
-          "book_username",
-          action.payload.data.data.username
-        );
-        localStorage.setItem("book_token", action.payload.data.data.token);
-      }
+    builder.addCase(signIn.fulfilled, (state, { payload }) => {
+      state.isLoggedIn = true;
+      state.userName = payload.username;
+      localStorage.setItem("book_username", payload.username);
+      localStorage.setItem("book_token", payload.token);
     });
   },
 });
+
 export const { logout } = AuthSlice.actions;
 export default AuthSlice.reducer;

@@ -1,16 +1,14 @@
 import Footer from "@/Components/Footer/Footer";
 import Navbar from "@/Components/Navbar/Navbar";
 
-const Layout = ({ children }) => {
-  return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <div className="flex-1 flex justify-center items-start p-1 overflow-auto">
-        <div className="w-[80%] my-10">{children}</div>
-      </div>
-      <Footer />
-    </div>
-  );
-};
+const Layout = ({ children }) => (
+  <div className="flex min-h-screen flex-col">
+    <Navbar />
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      {children}
+    </main>
+    <Footer />
+  </div>
+);
 
 export default Layout;

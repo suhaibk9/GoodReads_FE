@@ -1,12 +1,13 @@
-import BookDescription from "@/Components/BookDescription/BookDescription";
+import Home from "Pages/Home";
+import { Route,Routes } from "react-router-dom";
+
 import RequireAuth from "@/Components/Auth/RequireAuth";
+import BookDescription from "@/Components/BookDescription/BookDescription";
 import Layout from "@/Layouts/Layout";
 import SignIn from "@/Pages/Auth/SignIn";
 import SignUp from "@/Pages/Auth/SignUp";
 import Dashboard from "@/Pages/Dashboard";
 import NotFound from "@/Pages/NotFound";
-import Home from "Pages/Home";
-import { Routes, Route } from "react-router-dom";
 import Shelf from "@/Pages/Shelf";
 
 const MainRoutes = () => {

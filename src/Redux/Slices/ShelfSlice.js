@@ -1,88 +1,101 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axiosInstance from "@/configs/axiosInstance";
 import toast from "react-hot-toast";
-export const getAllShelves = createAsyncThunk("shelf/allShelves", async () => {
-  try {
-    const res = await axiosInstance.get("bookshelves", {
-      headers: {
-        "x-access-token": localStorage.getItem("book_token"),
-      },
+
+import axiosInstance, { authHeaders } from "@/configs/axiosInstance";
+import { getErrorMessage } from "@/Helpers/getErrorMessage";
+import { logout } from "@/Redux/Slices/AuthSlice";
+
+const handleError = (error, fallback, { dispatch, rejectWithValue }, silent) => {
+  if (error.response?.status === 401) {
+    toast.error("Your session has ended. Please sign in again.", {
+      id: "session",
     });
-    return res;
-  } catch (err) {
-    toast.error(err.response.data.err);
+    dispatch(logout());
+    return rejectWithValue("Please sign in again.");
   }
-});
+  const message = getErrorMessage(error, fallback);
+  if (!silent) toast.error(message);
+  return rejectWithValue(message);
+};
 
-export const removeBookFromShelf = createAsyncThunk(
-  "shelf/removeBook",
-  async ({ shelfId, bookId }) => {
+export const getAllShelves = createAsyncThunk(
+  "shelf/allShelves",
+  async (_, api) => {
     try {
-      const res = await axiosInstance.delete(
-        `bookshelves/${shelfId}/remove/${bookId}`,
-        {
-          headers: {
-            "x-access-token": localStorage.getItem("book_token"),
-          },
-        }
-      );
-      toast.success("Book removed from shelf!");
-      return res;
-    } catch (err) {
-      toast.error(err.response?.data?.err || "Failed to remove book");
+      const res = await axiosInstance.get("bookshelves", authHeaders());
+      return res.data.data || [];
+    } catch (error) {
+      return handleError(error, "Could not load your shelves.", api, true);
     }
   }
 );
 
-export const addBookToShelf = createAsyncThunk(
+// Changes the shelves on the server, then reloads them.
+const change = (type, request, success, failure) =>
+  createAsyncThunk(type, async (args, api) => {
+    try {
+      await request(args);
+    } catch (error) {
+      return handleError(error, failure, api);
+    }
+    toast.success(success);
+    await api.dispatch(getAllShelves());
+    return true;
+  });
+
+export const addBookToShelf = change(
   "shelf/addBook",
-  async ({ bookId, shelfName }) => {
-    try {
-      const res = await axiosInstance.patch(
-        `bookshelves/${shelfName}/add/${bookId}`,
-        {},
-        {
-          headers: {
-            "x-access-token": localStorage.getItem("book_token"),
-          },
-        }
-      );
-      toast.success("Book added to shelf!");
-      return res;
-    } catch (err) {
-      toast.error(err.response?.data?.err || "Failed to add book");
-    }
-  }
+  ({ bookId, shelfName }) =>
+    axiosInstance.patch(
+      `bookshelves/${encodeURIComponent(shelfName)}/add/${bookId}`,
+      {},
+      authHeaders()
+    ),
+  "Added to your shelf",
+  "Could not add the book."
 );
 
-export const createShelf = createAsyncThunk(
-  "shelf/createShelf",
-  async ({ name }) => {
-    try {
-      const res = await axiosInstance.post(
-        "bookshelves",
-        { name },
-        {
-          headers: {
-            "x-access-token": localStorage.getItem("book_token"),
-          },
-        }
-      );
-      toast.success("Bookshelf created successfully!");
-      return res;
-    } catch (err) {
-      toast.error(err.response?.data?.err || "Failed to create shelf");
-    }
-  }
+export const removeBookFromShelf = change(
+  "shelf/removeBook",
+  ({ shelfId, bookId }) =>
+    axiosInstance.delete(
+      `bookshelves/${shelfId}/remove/${bookId}`,
+      authHeaders()
+    ),
+  "Removed from your shelf",
+  "Could not remove the book."
 );
+
+export const createShelf = change(
+  "shelf/createShelf",
+  ({ name }) => axiosInstance.post("bookshelves", { name }, authHeaders()),
+  "Shelf created",
+  "Could not create the shelf."
+);
+
+const initialState = { items: [], status: "loading", error: "" };
+
 const shelfSlice = createSlice({
   name: "shelf",
-  initialState: [],
+  initialState,
   reducers: {},
   extraReducers: (builder) => {
-    builder.addCase(getAllShelves.fulfilled, (state, action) => {
-      return action?.payload?.data?.data || [];
-    });
+    builder
+      .addCase(getAllShelves.pending, (state) => {
+        if (state.items.length === 0) state.status = "loading";
+      })
+      .addCase(getAllShelves.fulfilled, (state, { payload }) => {
+        state.items = payload;
+        state.status = "ready";
+      })
+      .addCase(getAllShelves.rejected, (state, { payload }) => {
+        if (state.items.length > 0) return;
+        state.status = "error";
+        state.error = payload;
+      })
+      // The next person to sign in must not see these shelves.
+      .addCase(logout, () => initialState);
   },
 });
+
 export default shelfSlice.reducer;

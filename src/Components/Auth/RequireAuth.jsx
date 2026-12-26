@@ -1,12 +1,12 @@
-import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 
 const RequireAuth = ({ children }) => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
+  const location = useLocation();
 
   if (!isLoggedIn) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/signin" replace state={{ from: location.pathname }} />;
   }
 
   return children;

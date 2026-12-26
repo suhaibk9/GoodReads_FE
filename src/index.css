@@ -1,2 +1,57 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@plugin "daisyui" {
+  themes: false;
+}
+
+/* One dark theme for everyone. Before this, visitors with a light system
+   setting got pale amber text on a white page. */
+@plugin "daisyui/theme" {
+  name: "booknest";
+  default: true;
+  color-scheme: dark;
+  --color-base-100: #1c1410;
+  --color-base-200: #271c15;
+  --color-base-300: #3b2b20;
+  --color-base-content: #f5ebe0;
+  --color-primary: #fbbf24;
+  --color-primary-content: #1c1410;
+  --color-secondary: #fdba74;
+  --color-secondary-content: #1c1410;
+  --color-accent: #fdba74;
+  --color-accent-content: #1c1410;
+  --color-neutral: #3b2b20;
+  --color-neutral-content: #f5ebe0;
+  --color-info: #93c5fd;
+  --color-info-content: #1c1410;
+  --color-success: #86efac;
+  --color-success-content: #1c1410;
+  --color-warning: #fcd34d;
+  --color-warning-content: #1c1410;
+  --color-error: #fca5a5;
+  --color-error-content: #1c1410;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --radius-selector: 0.5rem;
+  --size-field: 0.25rem;
+  --size-selector: 0.25rem;
+  /* Without a border width, inputs lose their outline entirely. */
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

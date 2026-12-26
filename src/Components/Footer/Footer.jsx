@@ -1,46 +1,27 @@
-import { BsFacebook, BsInstagram, BsLinkedin, BsTwitter } from "react-icons/bs";
-import { Link } from "react-router-dom";
+const LINKS = [
+  { label: "GitHub", href: "https://github.com/suhaibk9/GoodReads_FE" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/suhaibk9/" },
+];
 
-const Footer = () => {
-  return (
-    <footer className="relative bg-gradient-to-r from-amber-800 via-orange-700 to-amber-900 left-0 bottom-0 h-[10vh] flex flex-col  items-center justify-center text-white sm:p-20">
-      <section>© Copyright 2026 | All Rights Reserved</section>
-      <div className="flex gap-4 mt-2">
-        <a
-          href="https://facebook.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-white hover:text-yellow-200 transition-all ease-in-out duration-100 cursor-pointer text-2xl"
-        >
-          <BsFacebook />
-        </a>
-        <a
-          href="https://instagram.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-white hover:text-yellow-200 transition-all ease-in-out duration-100 cursor-pointer text-2xl"
-        >
-          <BsInstagram />
-        </a>
-        <a
-          href="https://linkedin.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-white hover:text-yellow-200 transition-all ease-in-out duration-100 cursor-pointer text-2xl"
-        >
-          <BsLinkedin />
-        </a>
-        <a
-          href="https://twitter.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-white hover:text-yellow-200 transition-all ease-in-out duration-100 cursor-pointer text-2xl"
-        >
-          <BsTwitter />
-        </a>
+const Footer = () => (
+  <footer className="border-t border-base-300">
+    <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6 sm:px-6">
+      <p>Book Nest, a demo by Suhaib Khan</p>
+      <div className="flex gap-6">
+        {LINKS.map(({ label, href }) => (
+          <a
+            key={label}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link-hover link py-2 text-primary"
+          >
+            {label}
+          </a>
+        ))}
       </div>
-    </footer>
-  );
-};
+    </div>
+  </footer>
+);
 
 export default Footer;

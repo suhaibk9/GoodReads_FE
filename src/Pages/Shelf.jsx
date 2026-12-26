@@ -1,175 +1,184 @@
-import Layout from "@/Layouts/Layout";
-import {
-  getAllShelves,
-  removeBookFromShelf,
-  createShelf,
-} from "@/Redux/Slices/ShelfSlice";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { regexNormal } from "@/Helpers/regexConvert";
-const Shelf = () => {
-  const dispatch = useDispatch();
-  const [newShelf, setNewShelf] = useState("");
-  const [activeBooks, setActiveBooks] = useState([]);
-  const shelfData = useSelector((state) => state.shelf);
-  const [activeShelf, setActiveShelf] = useState(null);
-  useEffect(() => {
-    const fetchShelf = async () => {
-      const res = await dispatch(getAllShelves());
-      if (res?.payload?.data?.data?.length > 0)
-        setActiveShelf(res?.payload?.data?.data[0]._id);
-    };
-    fetchShelf();
-  }, []);
-  useEffect(() => {
-    if (shelfData && activeShelf) {
-      const shelf = shelfData.find((data) => data._id === activeShelf);
-      setActiveBooks(shelf?.books || []);
-    }
-  }, [activeShelf, shelfData]);
+import { Link } from "react-router-dom";
 
-  const handleRemove = async (bookId) => {
-    await dispatch(removeBookFromShelf({ shelfId: activeShelf, bookId }));
-    await dispatch(getAllShelves());
+import { LoadError, Loading, Message } from "@/Components/Status/Status";
+import { regexNormal } from "@/Helpers/regexConvert";
+import Layout from "@/Layouts/Layout";
+import {
+  createShelf,
+  getAllShelves,
+  removeBookFromShelf,
+} from "@/Redux/Slices/ShelfSlice";
+
+const ShelfBook = ({ book, shelfId }) => {
+  const dispatch = useDispatch();
+  const [removing, setRemoving] = useState(false);
+
+  const handleRemove = async () => {
+    setRemoving(true);
+    const result = await dispatch(
+      removeBookFromShelf({ shelfId, bookId: book._id })
+    );
+    // On success the row disappears with the reloaded shelf.
+    if (result.meta.requestStatus === "rejected") setRemoving(false);
   };
 
-  console.log("ID: " + activeShelf + " Books: " + activeBooks);
+  return (
+    <li className="flex items-center gap-4 border-b border-base-300 py-4">
+      <img
+        src={book.imageUrl}
+        alt=""
+        loading="lazy"
+        className="h-24 w-16 shrink-0 rounded bg-base-300 object-cover"
+      />
+      <div className="min-w-0 flex-1">
+        <Link
+          to={`/book/${book._id}`}
+          className="link-hover link inline-flex min-h-11 items-center text-lg font-bold text-primary"
+        >
+          {book.title}
+        </Link>
+        <p>{book.author?.name || "Unknown author"}</p>
+        <p className="text-sm text-base-content/80">
+          {[
+            book.rating && `★ ${book.rating}`,
+            book.genres?.map((genre) => genre.name).join(", "),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </div>
+      <button
+        type="button"
+        className="btn btn-outline btn-error"
+        disabled={removing}
+        onClick={handleRemove}
+        aria-label={`Remove ${book.title}`}
+      >
+        Remove
+      </button>
+    </li>
+  );
+};
+
+const NewShelfForm = () => {
+  const dispatch = useDispatch();
+  const [name, setName] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!name.trim()) return;
+    setSaving(true);
+    const result = await dispatch(createShelf({ name: name.trim() }));
+    setSaving(false);
+    if (result.meta.requestStatus === "fulfilled") setName("");
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-6">
+      <label htmlFor="new-shelf" className="mb-2 block font-semibold">
+        New shelf
+      </label>
+      <div className="flex gap-2">
+        <input
+          id="new-shelf"
+          className="input min-w-0 flex-1 border-secondary/70"
+          value={name}
+          disabled={saving}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <button
+          type="submit"
+          className="btn btn-outline btn-secondary"
+          disabled={saving}
+        >
+          Add
+        </button>
+      </div>
+    </form>
+  );
+};
+
+const Shelf = () => {
+  const dispatch = useDispatch();
+  const { items: shelves, status, error } = useSelector((state) => state.shelf);
+  const [selectedId, setSelectedId] = useState(null);
+  const active =
+    shelves.find((shelf) => shelf._id === selectedId) || shelves[0];
+  const books = active?.books?.filter((book) => book?._id) || [];
+
+  useEffect(() => {
+    dispatch(getAllShelves());
+  }, [dispatch]);
+
   return (
     <Layout>
-      <div>
-        <div className="flex flex-col lg:flex-row justify-start items-start gap-6 lg:gap-10">
-          <div className="flex flex-row lg:flex-col flex-wrap gap-2 lg:gap-3 w-full lg:w-auto">
-            {shelfData.length > 0 &&
-              shelfData.map((shelf) => {
-                return (
-                  <div key={shelf._id}>
-                    <button
-                      className={`w-50 btn btn-${
-                        activeShelf === shelf._id ? "primary" : "warning"
-                      } px-2 py-2`}
-                      onClick={() => setActiveShelf(shelf._id)}
-                    >
-                      {regexNormal(shelf.name)}
-                    </button>
-                  </div>
-                );
-              })}
-            <div className="flex flex-col gap-2 mt-4 lg:mt-2">
-              <input
-                className="input input-bordered input-sm w-full max-w-xs"
-                value={newShelf}
-                onChange={(e) => setNewShelf(e.target.value)}
-                placeholder="Create New Shelf"
-              />
-              <button
-                className="btn btn-success btn-sm"
-                onClick={async () => {
-                  if (newShelf.trim().length > 0) {
-                    await dispatch(createShelf({ name: newShelf.trim() }));
-                    setNewShelf("");
-                    dispatch(getAllShelves());
-                  }
-                }}
-              >
-                + Add New Shelf
-              </button>
+      <h1 className="font-serif text-3xl font-bold text-primary sm:text-4xl">
+        Your shelves
+      </h1>
+      {status === "loading" && <Loading label="Loading shelves" />}
+      {status === "error" && (
+        <LoadError
+          what="your shelves"
+          message={error}
+          onRetry={() => dispatch(getAllShelves())}
+        />
+      )}
+      {status === "ready" && (
+        <div className="mt-6 flex flex-col gap-8 lg:flex-row lg:gap-12">
+          <div className="shrink-0 lg:w-64">
+            <div className="flex flex-wrap gap-2 lg:flex-col">
+              {shelves.map((shelf) => (
+                <button
+                  key={shelf._id}
+                  type="button"
+                  aria-pressed={shelf === active}
+                  className={`btn lg:justify-between ${
+                    shelf === active ? "btn-primary" : "btn-neutral"
+                  }`}
+                  onClick={() => setSelectedId(shelf._id)}
+                >
+                  {regexNormal(shelf.name)}
+                  <span className="font-normal">
+                    {shelf.books?.length || 0}
+                  </span>
+                </button>
+              ))}
             </div>
+            <NewShelfForm />
           </div>
-
-          <div className="overflow-x-auto w-full">
-            <table className="table">
-              {/* head */}
-              <thead>
-                <tr>
-                  <th>Cover</th>
-                  <th>Title</th>
-                  <th className="max-sm:hidden">Author</th>
-                  <th className="max-md:hidden">Genre</th>
-                  <th>Rating</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {/* row 1 */}
-                {activeBooks.map((book) => {
-                  return (
-                    <tr>
-                      {/* cover */}
-                      <td>
-                        <div className="flex items-center gap-3">
-                          <div className="avatar">
-                            <div className="mask mask-squircle h-12 w-12">
-                              <img
-                                src={book.imageUrl}
-                                alt="Avatar Tailwind CSS Component"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-                      {/* title */}
-                      <td className="max-sm:text-xs max-sm:max-w-20 max-sm:truncate">
-                        {book.title}
-                      </td>
-                      {/* author */}
-                      <td className="max-sm:hidden">{book.author.name}</td>
-                      {/* genre */}
-                      <td className="max-md:hidden">
-                        <button className="btn btn-ghost btn-xs">
-                          {book.genres.map((genre, idx) => (
-                            <span key={genre._id}>
-                              {genre.name}
-                              {idx < book.genres.length - 1 ? "," : ""}
-                            </span>
-                          ))}
-                        </button>
-                      </td>
-                      {/* rating */}
-                      <td>{book.rating}</td>
-                      {/* Delete Btn */}
-                      <td>
-                        <button
-                          className="btn btn-error max-sm:btn-xs"
-                          onClick={() => handleRemove(book._id)}
-                        >
-                          <span className="max-sm:hidden">Remove</span>
-                          <span className="sm:hidden">🗑️</span>
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-              {/* foot */}
-              {/* <tfoot>
-              <tr>
-                <th>Name</th>
-                <th>Job</th>
-                <th>Favorite Color</th>
-                <th></th>
-              </tr>
-            </tfoot> */}
-            </table>
+          <div className="min-w-0 flex-1">
+            {books.length > 0 ? (
+              <ul>
+                {books.map((book) => (
+                  <ShelfBook
+                    key={`${active._id}-${book._id}`}
+                    book={book}
+                    shelfId={active._id}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <Message
+                title={active ? "This shelf is empty" : "No shelves yet"}
+                action={
+                  <Link to="/dashboard" className="btn btn-primary">
+                    Browse books
+                  </Link>
+                }
+              >
+                {active
+                  ? "Open a book and add it to this shelf."
+                  : "Create a shelf, then add books to it."}
+              </Message>
+            )}
           </div>
         </div>
-      </div>
+      )}
     </Layout>
   );
 };
-export default Shelf;
 
-//  <div>
-//           <button className="w-50 btn btn-primary px-2 py-2">
-//             Currently Reading
-//           </button>
-//         </div>
-//         <div>
-//           <button className="w-50 btn btn-warning px-2 py-2">
-//             Want To Read
-//           </button>
-//         </div>
-//         <div>
-//           <button className="w-50 btn btn-warning px-2 py-2">
-//             Already Read
-//           </button>
-//         </div>
+export default Shelf;

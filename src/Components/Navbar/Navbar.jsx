@@ -1,56 +1,65 @@
-import { Link, useLocation } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+
+import emblem from "@/Assets/booknest-emblem.webp";
 import { logout } from "@/Redux/Slices/AuthSlice";
-import { useSelector } from "react-redux";
+
+const linkClass = ({ isActive }) =>
+  `flex min-h-11 items-center rounded-field px-3 font-semibold hover:bg-base-300 ${
+    isActive ? "text-primary" : ""
+  }`;
+
 const Navbar = () => {
   const dispatch = useDispatch();
-  const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
-  const userName = useSelector((state) => state.auth.userName);
-  const location = useLocation();
-  const isHomePage = location.pathname === "/";
+  const navigate = useNavigate();
+  const { isLoggedIn, userName } = useSelector((state) => state.auth);
+
   const handleLogout = () => {
+    navigate("/");
     dispatch(logout());
   };
 
   return (
-    <div className="navbar bg-gradient-to-r from-amber-800 via-orange-700 to-amber-900 shadow-lg px-6 py-2">
-      <div className="flex-1">
+    <header className="border-b border-base-300 bg-base-200">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4 py-2 sm:px-6">
         <Link
           to="/"
-          className="text-2xl font-bold text-amber-50 hover:text-white transition-colors duration-300 tracking-wide"
+          className="mr-auto flex min-h-11 items-center gap-3 text-xl font-bold text-primary"
         >
-          📚 Book Nest
+          <img src={emblem} alt="" className="size-9" />
+          Book Nest
         </Link>
+        <nav aria-label="Main" className="flex flex-wrap items-center">
+          {isLoggedIn ? (
+            <>
+              <NavLink to="/dashboard" className={linkClass}>
+                Books
+              </NavLink>
+              <NavLink to="/shelf" className={linkClass}>
+                Shelves
+              </NavLink>
+              <button
+                type="button"
+                className={`${linkClass({})} cursor-pointer`}
+                onClick={handleLogout}
+                title={userName ? `Signed in as ${userName}` : undefined}
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/signin" className={linkClass}>
+                Sign in
+              </NavLink>
+              <NavLink to="/signup" className={linkClass}>
+                Sign up
+              </NavLink>
+            </>
+          )}
+        </nav>
       </div>
-      {isLoggedIn && (
-        <div className="flex-none">
-          <ul className="menu menu-horizontal px-1">
-            {!isHomePage && location.pathname !== "/dashboard" && (
-              <li>
-                <Link to="/dashboard">Dashboard</Link>
-              </li>
-            )}
-            {location.pathname !== "/shelf" && (
-              <li>
-                <Link to="/shelf">Shelves</Link>
-              </li>
-            )}
-            <li>
-              <details>
-                <summary>{userName}</summary>
-                <ul className="dropdown-content menu p-2 bg-gradient-to-r from-amber-800 via-orange-700 to-amber-900 right-0 z-10">
-                  <li>
-                    <Link onClick={handleLogout} to="/">
-                      LogOut
-                    </Link>
-                  </li>
-                </ul>
-              </details>
-            </li>
-          </ul>
-        </div>
-      )}
-    </div>
+    </header>
   );
 };
 

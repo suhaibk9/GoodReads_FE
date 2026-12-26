@@ -1,51 +1,35 @@
-import { BsArrowRight } from "react-icons/bs";
-import { useNavigate } from "react-router-dom";
-const BookCard = ({ data }) => {
-  const navigate = useNavigate();
-  return (
-    <div className="card w-full sm:w-80 md:w-96 bg-base-100 shadow-xl border border-gray-700 hover:shadow-2xl transition-all duration-300">
-      <figure className="h-60 overflow-hidden">
-        <img
-          src={data?.imageUrl}
-          alt={data?.title}
-          className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
-        />
-      </figure>
-      <div className="card-body">
-        <div className="flex justify-between items-start">
-          <h2 className="card-title text-amber-500 font-bold">{data?.title}</h2>
-          <div className="badge badge-secondary badge-outline text-xs">
-            {data?.rating} ★
-          </div>
-        </div>
+import { Link } from "react-router-dom";
 
-        <p className="text-sm text-gray-400 italic">
-          By {data?.author?.name || "Unknown Author"}
-        </p>
-
-        <p className="text-sm text-gray-300 line-clamp-3">
-          {data?.description}
-        </p>
-
-        <div className="flex flex-wrap gap-1 mt-2">
-          {data?.genres?.map((g) => (
-            <span key={g._id} className="badge badge-ghost text-xs">
-              {g.name}
-            </span>
-          ))}
-        </div>
-
-        <div className="card-actions justify-between items-center mt-4 border-t border-gray-700 pt-3">
-          <span className="text-xs text-gray-500">{data?.pages} Pages</span>
-          <button
-            className="btn btn-primary btn-sm gap-2"
-            onClick={() => navigate("/book/" + data._id)}
-          >
-            View Details <BsArrowRight />
-          </button>
-        </div>
-      </div>
+const BookCard = ({ data }) => (
+  <Link
+    to={`/book/${data._id}`}
+    className="group flex h-full gap-4 rounded-box border border-base-300 bg-base-200 p-4 transition-colors hover:border-primary"
+  >
+    <img
+      src={data.imageUrl}
+      alt=""
+      loading="lazy"
+      className="h-40 w-27 shrink-0 rounded bg-base-300 object-cover"
+    />
+    <div className="flex min-w-0 flex-col">
+      <h2 className="line-clamp-2 text-lg font-bold leading-snug text-primary group-hover:underline">
+        {data.title}
+      </h2>
+      <p className="mt-0.5 text-sm">{data.author?.name || "Unknown author"}</p>
+      <p className="mt-2 line-clamp-3 text-sm text-base-content/80">
+        {data.description}
+      </p>
+      <p className="mt-auto pt-2 text-sm text-base-content/80">
+        {[
+          data.rating && `★ ${data.rating}`,
+          data.pages && `${data.pages} pages`,
+          data.genres?.[0]?.name,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </p>
     </div>
-  );
-};
+  </Link>
+);
+
 export default BookCard;
