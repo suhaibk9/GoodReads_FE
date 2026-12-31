@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import BookCard from "@/Components/BookCard/BookCard";
 import { LoadError, Loading, Message } from "@/Components/Status/Status";
+import { closeKeyboardOnEnter } from "@/Helpers/closeKeyboard";
 import Layout from "@/Layouts/Layout";
 import { allBooks } from "@/Redux/Slices/BooksSlice";
 
@@ -64,6 +65,8 @@ const Dashboard = () => {
               placeholder="Search by title or author"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={closeKeyboardOnEnter}
+              enterKeyHint="search"
               className="input input-lg w-full border-secondary text-base placeholder:text-base-content/75 sm:max-w-md"
             />
             <select

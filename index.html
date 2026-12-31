@@ -7,6 +7,17 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // iPhones and iPads zoom in when a field with small text is tapped. This
+      // stops that. Pinch zoom still works, because iOS ignores the limit there.
+      if (
+        /iP(hone|ad|od)/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+      ) {
+        document.querySelector('meta[name="viewport"]').content +=
+          ", maximum-scale=1";
+      }
+    </script>
     <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
