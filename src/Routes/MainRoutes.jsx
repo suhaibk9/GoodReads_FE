@@ -16,7 +16,7 @@ const MainRoutes = () => {
       <Route
         path="/"
         element={
-          <Layout>
+          <Layout bleed>
             <Home />
           </Layout>
         }

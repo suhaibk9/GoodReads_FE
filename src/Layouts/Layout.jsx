@@ -1,10 +1,16 @@
 import Footer from "@/Components/Footer/Footer";
 import Navbar from "@/Components/Navbar/Navbar";
 
-const Layout = ({ children }) => (
+const Layout = ({ children, bleed = false }) => (
   <div className="flex min-h-screen flex-col">
     <Navbar />
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+    <main
+      className={`mx-auto w-full flex-1 ${
+        bleed
+          ? ""
+          : "max-w-[100rem] px-(--gutter) pt-8 pb-20 sm:pt-14 sm:pb-28"
+      }`}
+    >
       {children}
     </main>
     <Footer />

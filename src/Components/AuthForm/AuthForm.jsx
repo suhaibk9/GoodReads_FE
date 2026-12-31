@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 
+import Marble from "@/Components/Marble/Marble";
 import Layout from "@/Layouts/Layout";
 
 const FIELDS = {
@@ -36,9 +37,11 @@ const AuthForm = ({
   };
 
   return (
-    <Layout>
-      <div className="mx-auto max-w-md">
-        <h1 className="font-serif text-3xl font-bold text-primary sm:text-4xl">
+    <Layout bleed>
+      <div className="spread">
+        <Marble className="max-[899px]:!min-h-28" />
+        <div className="spread-page w-full max-w-2xl">
+        <h1 className="page-title">
           {title}
         </h1>
         <form onSubmit={handleSubmit} className="mt-8">
@@ -61,7 +64,7 @@ const AuthForm = ({
                     [name]: event.target.value,
                   }))
                 }
-                className="input input-lg w-full border-secondary/70"
+                className="input input-lg w-full border-secondary"
               />
             </div>
           ))}
@@ -79,6 +82,7 @@ const AuthForm = ({
           </button>
         </form>
         <p className="mt-6">{children}</p>
+        </div>
       </div>
     </Layout>
   );

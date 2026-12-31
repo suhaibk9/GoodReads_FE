@@ -39,7 +39,7 @@ const Dashboard = () => {
 
   return (
     <Layout>
-      <h1 className="font-serif text-3xl font-bold text-primary sm:text-4xl">
+      <h1 className="page-title">
         Books
       </h1>
       {status === "loading" && <Loading label="Loading books" />}
@@ -57,20 +57,20 @@ const Dashboard = () => {
       )}
       {status === "ready" && books.length > 0 && (
         <>
-          <div className="my-6 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 mb-14 flex flex-col gap-3 sm:flex-row">
             <input
               type="search"
               aria-label="Search by title or author"
               placeholder="Search by title or author"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="input input-lg w-full border-secondary/70 text-base placeholder:text-base-content/80 sm:max-w-md"
+              className="input input-lg w-full border-secondary text-base placeholder:text-base-content/75 sm:max-w-md"
             />
             <select
               aria-label="Genre"
               value={genre}
               onChange={(event) => setGenre(event.target.value)}
-              className="select select-lg w-full border-secondary/70 text-base sm:w-56"
+              className="select select-lg w-full border-secondary text-base sm:w-56"
             >
               <option value="">All genres</option>
               {genres.map((name) => (
@@ -79,7 +79,7 @@ const Dashboard = () => {
             </select>
           </div>
           {visible.length > 0 ? (
-            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="book-grid">
               {visible.map((book) => (
                 <li key={book._id}>
                   <BookCard data={book} />

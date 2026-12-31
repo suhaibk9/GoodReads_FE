@@ -22,7 +22,7 @@ const SignUp = () => {
       onSuccess={() => navigate("/signin")}
     >
       Already have an account?{" "}
-      <Link to="/signin" className="link text-primary">
+      <Link to="/signin" className="text-link">
         Sign in
       </Link>
     </AuthForm>

@@ -19,10 +19,10 @@ export const Loading = ({ label }) => {
 export const Message = ({ title, children, action, alert }) => (
   <div
     role={alert ? "alert" : undefined}
-    className="mx-auto max-w-md py-20 text-center"
+    className="max-w-lg py-16"
   >
-    <h2 className="text-2xl font-bold">{title}</h2>
-    {children && <p className="mt-2 text-base-content/80">{children}</p>}
+    <h2 className="text-4xl leading-tight">{title}</h2>
+    {children && <p className="mt-3 text-lg">{children}</p>}
     {action && <div className="mt-6">{action}</div>}
   </div>
 );

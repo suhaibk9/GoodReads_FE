@@ -3,36 +3,35 @@
   themes: false;
 }
 
-/* One dark theme for everyone. Before this, visitors with a light system
-   setting got pale amber text on a white page. */
+/* White pages, bottle-ink text, and the salmon and ochre of marbled endpapers. */
 @plugin "daisyui/theme" {
   name: "booknest";
   default: true;
-  color-scheme: dark;
-  --color-base-100: #1c1410;
-  --color-base-200: #271c15;
-  --color-base-300: #3b2b20;
-  --color-base-content: #f5ebe0;
-  --color-primary: #fbbf24;
-  --color-primary-content: #1c1410;
-  --color-secondary: #fdba74;
-  --color-secondary-content: #1c1410;
-  --color-accent: #fdba74;
-  --color-accent-content: #1c1410;
-  --color-neutral: #3b2b20;
-  --color-neutral-content: #f5ebe0;
-  --color-info: #93c5fd;
-  --color-info-content: #1c1410;
-  --color-success: #86efac;
-  --color-success-content: #1c1410;
-  --color-warning: #fcd34d;
-  --color-warning-content: #1c1410;
-  --color-error: #fca5a5;
-  --color-error-content: #1c1410;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
-  --radius-selector: 0.5rem;
-  --size-field: 0.25rem;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #eef3f2;
+  --color-base-300: #c9d6d4;
+  --color-base-content: #10292d;
+  --color-primary: #0f4249;
+  --color-primary-content: #ffffff;
+  --color-secondary: #10292d;
+  --color-secondary-content: #ffffff;
+  --color-accent: #f08a76;
+  --color-accent-content: #10292d;
+  --color-neutral: #eef3f2;
+  --color-neutral-content: #10292d;
+  --color-info: #0f4249;
+  --color-info-content: #ffffff;
+  --color-success: #1d6b45;
+  --color-success-content: #ffffff;
+  --color-warning: #d99a2b;
+  --color-warning-content: #10292d;
+  --color-error: #a8331f;
+  --color-error-content: #ffffff;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
+  --radius-selector: 0.25rem;
+  --size-field: 0.275rem;
   --size-selector: 0.25rem;
   /* Without a border width, inputs lose their outline entirely. */
   --border: 1px;
@@ -40,18 +39,206 @@
   --noise: 0;
 }
 
+@theme {
+  --font-serif: "Literata", Georgia, serif;
+  --font-sans: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: clamp(1rem, 4vw, 4rem);
+}
+
 @layer base {
-  :focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-content);
+  }
+}
+
+@layer components {
+  .page-title {
+    font-size: clamp(2.5rem, 1.7rem + 3.4vw, 5rem);
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.3em;
+  }
+
+  /* Covers stand on a shelf: feet on the line, whatever their height. */
+  .book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 42%), 1fr));
+    gap: 2.75rem 0;
+  }
+
+  .book {
+    display: block;
+    height: 100%;
+    padding-right: clamp(0.75rem, 2vw, 1.75rem);
+  }
+
+  .book-stand {
+    display: flex;
+    align-items: flex-end;
+    margin-right: calc(clamp(0.75rem, 2vw, 1.75rem) * -1);
+    border-bottom: 5px solid var(--color-primary);
+  }
+
+  .book-cover {
+    width: calc(100% - clamp(0.75rem, 2vw, 1.75rem));
+    /* Holds a book-shaped space until the picture arrives. */
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    background: var(--color-base-300);
+    transform-origin: bottom left;
+    transition: transform 260ms var(--ease-out);
+  }
+
+  .shelf-tab {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--color-base-300);
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .shelf-tab[aria-pressed="true"] {
+    border-bottom-color: var(--color-primary);
+    box-shadow: 0 2px 0 var(--color-primary);
+    font-weight: 700;
+  }
+}
+
+.btn {
+  font-size: 1rem;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* A tug at the spine, as if taking it off the shelf. */
+  .book:hover .book-cover {
+    transform: rotate(-3deg);
+  }
+
+  .book:hover .book-title,
+  .shelf-tab:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* Endpaper on one side, first page on the other. */
+.spread {
+  display: grid;
+}
+
+.marble {
+  position: relative;
+  overflow: hidden;
+  min-height: 38svh;
+  background:
+    radial-gradient(circle at 30% 30%, #f08a76 0 12%, transparent 13%) 0 0 / 5rem 4rem,
+    radial-gradient(circle at 70% 60%, #d99a2b 0 9%, transparent 10%) 0 0 / 6rem 5rem,
+    #0f4249;
+}
+
+.marble canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.marble canvas[data-ready] {
+  opacity: 1;
+}
+
+.spread-page {
+  padding: clamp(2.5rem, 6vw, 6rem) var(--gutter);
+}
+
+@media (min-width: 900px) {
+  .spread {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    min-height: min(calc(100svh - 4.25rem), 62rem);
+  }
+
+  .spread-page {
+    align-self: center;
+    padding-left: clamp(2.5rem, 6vw, 7rem);
+  }
+}
+
+.home-title {
+  font-size: clamp(2.75rem, 1.5rem + 5vw, 7rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.statement {
+  padding: clamp(5rem, 13vw, 12rem) var(--gutter);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.statement p {
+  max-width: 21ch;
+  font-family: var(--font-serif);
+  font-size: clamp(2.125rem, 1rem + 5vw, 5.75rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+/* Less motion: fades stay, travel goes. */
+@media (prefers-reduced-motion: reduce) {
+  .btn:active:not(:disabled),
+  .book:hover .book-cover {
+    transform: none;
   }
 }

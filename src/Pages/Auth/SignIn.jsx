@@ -25,7 +25,7 @@ const SignIn = () => {
       onSuccess={() => {}}
     >
       New to Book Nest?{" "}
-      <Link to="/signup" className="link text-primary">
+      <Link to="/signup" className="text-link">
         Create an account
       </Link>
     </AuthForm>

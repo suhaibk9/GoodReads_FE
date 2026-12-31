@@ -42,7 +42,7 @@ const ShelfPicker = ({ bookId }) => {
         Your shelves could not be loaded.{" "}
         <button
           type="button"
-          className="link"
+          className="text-link"
           onClick={() => dispatch(getAllShelves())}
         >
           Try again
@@ -143,27 +143,27 @@ const BookDescription = () => {
     <Layout>
       <Link
         to="/dashboard"
-        className="link-hover link inline-flex min-h-11 items-center text-primary"
+        className="text-link"
       >
         ← All books
       </Link>
-      <article className="mt-3 flex flex-col gap-8 md:flex-row md:gap-12">
+      <article className="mt-6 grid gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-[7vw]">
         <img
           src={book.imageUrl}
           alt={`Cover of ${book.title}`}
-          className="w-56 shrink-0 self-start rounded-box bg-base-300 lg:w-72"
+          className="w-52 self-start bg-base-300 md:sticky md:top-8 md:w-full md:max-w-104"
         />
         <div className="min-w-0">
-          <h1 className="font-serif text-3xl font-bold text-primary sm:text-5xl">
+          <h1 className="page-title">
             {book.title}
           </h1>
-          <p className="mt-2 text-xl">
+          <p className="mt-4 font-serif text-2xl">
             by {book.author?.name || "Unknown author"}
           </p>
-          <p className="mt-6 max-w-prose text-lg leading-relaxed">
+          <p className="mt-8 max-w-[60ch] font-serif text-xl leading-relaxed">
             {book.description}
           </p>
-          <dl className="my-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-y border-base-300 py-5">
+          <dl className="my-10 grid max-w-2xl grid-cols-[auto_1fr] gap-x-8 gap-y-2 border-y border-base-300 py-5">
             {facts.map(([label, value]) => (
               <div key={label} className="contents">
                 <dt className="font-semibold">{label}</dt>
